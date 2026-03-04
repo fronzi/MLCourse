@@ -1,0 +1,1574 @@
+\documentclass[12pt,a4paper]{article}
+
+% ─── Packages ────────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm, headheight=15pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{mdframed}
+\usepackage{longtable}
+
+% ─── Colours ─────────────────────────────────────────────────────────────────
+\definecolor{mainblue}{RGB}{25, 85, 160}
+\definecolor{lightblue}{RGB}{220, 235, 255}
+\definecolor{maingreen}{RGB}{20, 130, 80}
+\definecolor{lightgreen}{RGB}{220, 250, 235}
+\definecolor{maingrey}{RGB}{90, 90, 90}
+\definecolor{lightgrey}{RGB}{245, 245, 245}
+\definecolor{accent}{RGB}{210, 80, 30}
+\definecolor{lightorange}{RGB}{255, 243, 225}
+\definecolor{mainorange}{RGB}{180, 100, 0}
+\definecolor{lightpurple}{RGB}{240, 230, 255}
+\definecolor{mainpurple}{RGB}{100, 50, 160}
+
+% ─── Hyperref ────────────────────────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=mainblue,
+  urlcolor=mainblue,
+  citecolor=mainblue,
+  pdftitle={Machine Learning Theory: Neural Networks and Random Forests},
+  pdfauthor={},
+}
+
+% ─── Section formatting ───────────────────────────────────────────────────────
+\titleformat{\section}{\Large\bfseries\color{mainblue}}{\thesection}{1em}{}[\color{mainblue}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{maingrey}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% ─── Theorem environments ─────────────────────────────────────────────────────
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+\newtheorem{example}{Example}[section]
+
+% ─── Coloured boxes ───────────────────────────────────────────────────────────
+\tcbuselibrary{breakable, skins}
+
+\newtcolorbox{keybox}[1][]{
+  colback=lightblue, colframe=mainblue, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+\newtcolorbox{greenbox}[1][]{
+  colback=lightgreen, colframe=maingreen, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+\newtcolorbox{greybox}[1][]{
+  colback=lightgrey, colframe=maingrey, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+\newtcolorbox{orangebox}[1][]{
+  colback=lightorange, colframe=mainorange, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+\newtcolorbox{purplebox}[1][]{
+  colback=lightpurple, colframe=mainpurple, fonttitle=\bfseries,
+  title={#1}, breakable, sharp corners=south
+}
+
+% Plain-English annotation box (no title, slim border)
+\newtcolorbox{plain}{
+  colback=lightgrey, colframe=maingrey!50,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  breakable, sharp corners
+}
+
+% ─── Math macros ─────────────────────────────────────────────────────────────
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bias}{\operatorname{Bias}}
+\newcommand{\MSE}{\operatorname{MSE}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\sigmoid}{\sigma}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\bw}{\bm{w}}
+\newcommand{\bW}{\bm{W}}
+\newcommand{\bb}{\bm{b}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bz}{\bm{z}}
+\newcommand{\ba}{\bm{a}}
+\newcommand{\btheta}{\bm{\theta}}
+\newcommand{\bnabla}{\bm{\nabla}}
+\newcommand{\loss}{\mathcal{L}}
+\newcommand{\dataset}{\mathcal{D}}
+\newcommand{\hypothesis}{\mathcal{H}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+% Inline plain-English label command
+\newcommand{\explain}[1]{\quad\text{\small\color{maingrey}\textit{(#1)}}}
+
+% ─── Header / Footer ─────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{maingrey}\textit{Machine Learning Theory}}
+\fancyhead[R]{\small\color{maingrey}\textit{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ╔══════════════════════════════════════════════════════╗
+%   TITLE PAGE
+% ╚══════════════════════════════════════════════════════╝
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\huge\bfseries\color{mainblue}
+    Machine Learning Theory\\[0.6em]
+    \large\color{maingrey}
+    Neural Networks \& Random Forests\\[0.3em]
+    A Comprehensive Self-Contained Guide
+  }
+
+  \vspace{1.5cm}
+  \rule{0.8\textwidth}{1.5pt}
+  \vspace{1cm}
+
+  \begin{tikzpicture}[
+    neuron/.style={circle, draw=mainblue, fill=lightblue, minimum size=1cm, thick},
+    leaf/.style={rectangle, draw=maingreen, fill=lightgreen, minimum size=0.7cm, rounded corners=3pt, thick},
+  ]
+    \foreach \i in {1,2,3}
+      \node[neuron] (i\i) at (0, \i*1.4-2.1) {};
+    \foreach \i in {1,2,3,4}
+      \node[neuron] (h\i) at (2.5, \i*1.2-2.5) {};
+    \foreach \i in {1,2}
+      \node[neuron] (o\i) at (5, \i*1.4-1.4) {};
+    \foreach \i in {1,2,3} \foreach \j in {1,2,3,4}
+      \draw[->, gray!60, thin] (i\i) -- (h\j);
+    \foreach \i in {1,2,3,4} \foreach \j in {1,2}
+      \draw[->, gray!60, thin] (h\i) -- (o\j);
+
+    \node[leaf] (root) at (8, 1.5) {$x_1 < \tau$};
+    \node[leaf] (l1)   at (6.5, 0)  {$x_2 < \tau$};
+    \node[leaf] (r1)   at (9.5, 0)  {Class A};
+    \node[leaf] (l2)   at (5.5,-1.4){Class B};
+    \node[leaf] (r2)   at (7.5,-1.4){Class A};
+    \draw[thick, maingreen] (root) -- (l1) node[midway,left]{\tiny yes};
+    \draw[thick, maingreen] (root) -- (r1) node[midway,right]{\tiny no};
+    \draw[thick, maingreen] (l1)   -- (l2);
+    \draw[thick, maingreen] (l1)   -- (r2);
+  \end{tikzpicture}
+
+  \vspace{1.5cm}
+  \rule{0.8\textwidth}{1.5pt}
+  \vspace{1cm}
+  {\large\color{maingrey}
+    From first principles to advanced theory\\[0.4em]
+    Intuition $\;\cdot\;$ Mathematics $\;\cdot\;$ Applications
+  }
+  \vfill
+  {\small\color{maingrey} Version 2.0 \hspace{1cm} 2025}
+\end{titlepage}
+
+% ─── How to Read This Document ────────────────────────────────────────────────
+\newpage
+\section*{How to Read This Document}
+\addcontentsline{toc}{section}{How to Read This Document}
+
+This guide is designed to be read from beginning to end by someone who knows some calculus and basic probability, but has little or no prior exposure to machine learning. No previous knowledge of neural networks or random forests is assumed.
+
+\textbf{Boxes and callouts.}
+Throughout the text, coloured boxes play specific roles:
+\begin{itemize}
+  \item \colorbox{lightblue}{\textcolor{mainblue}{\textbf{Blue boxes}}} state key definitions, algorithms, or fundamental results.
+  \item \colorbox{lightgreen}{\textcolor{maingreen}{\textbf{Green boxes}}} provide summaries, practical implications, and takeaways.
+  \item \colorbox{lightgrey}{\textcolor{maingrey}{\textbf{Grey boxes}}} contain intuition, analogies, and the ``big picture''.
+  \item \colorbox{lightorange}{\textcolor{mainorange}{\textbf{Orange boxes}}} are \textbf{Reading Equations} guides that decode the notation of a formula step by step.
+  \item \colorbox{lightpurple}{\textcolor{mainpurple}{\textbf{Purple boxes}}} are \textbf{Concept Checks}---questions to test understanding.
+\end{itemize}
+
+\textbf{Mathematical notation.} Every symbol is defined the first time it appears and collected in the \textbf{Notation Glossary} on the next page. Whenever a formula is introduced, a plain-English reading immediately follows.
+
+\textbf{Two reading paths.}
+\begin{itemize}
+  \item \textit{Conceptual path}: focus on the coloured boxes, examples, and the plain prose. Skip the proofs and grey theorem environments on first reading.
+  \item \textit{Mathematical path}: read everything including the theorems, their proofs and derivations.
+\end{itemize}
+
+% ─── Notation Glossary ────────────────────────────────────────────────────────
+\newpage
+\section*{Notation Glossary}
+\addcontentsline{toc}{section}{Notation Glossary}
+
+This table collects every symbol used in the document. Return here whenever an unfamiliar symbol appears.
+
+\begin{longtable}{p{3cm} p{11cm}}
+  \toprule
+  \textbf{Symbol} & \textbf{Meaning} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Symbol} & \textbf{Meaning (continued)} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+
+  \multicolumn{2}{l}{\textit{\textbf{Sets and spaces}}} \\[2pt]
+  $\R$ & The set of all real numbers: $\{\ldots, -1.5, 0, 3.14, \ldots\}$ \\
+  $\R^d$ & A $d$-dimensional vector of real numbers (e.g.\ $d=3$ means a triple like $(1.2,\,-0.5,\,3.0)$) \\
+  $\R^{m\times n}$ & A matrix with $m$ rows and $n$ columns, each entry a real number \\
+  $\dataset$ & The training dataset, i.e.\ the collection of all labelled examples \\
+  $\hypothesis$ & The hypothesis class: the family of all functions the model can represent \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Data and indexing}}} \\[2pt]
+  $n$ & Number of training examples (data points) \\
+  $d$ & Number of features (dimensions) of each input \\
+  $i$ & Index for a particular example, $i = 1, \ldots, n$ \\
+  $\bx^{(i)}$ & Feature vector of the $i$-th example; a column of $d$ numbers \\
+  $y^{(i)}$ & Label (target output) of the $i$-th example \\
+  $\hat{y}^{(i)}$ & Predicted label for the $i$-th example (the hat $\hat{\phantom{y}}$ means ``estimated'') \\
+  $K$ & Number of classes in a classification problem \\
+  $k$ & Index for a class, $k = 1, \ldots, K$ \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Vectors and matrices (bold notation)}}} \\[2pt]
+  $\bx, \by, \bz$ & Lowercase bold: column vectors (lists of numbers) \\
+  $\bW, \bm{A}$ & Uppercase bold: matrices (rectangular arrays of numbers) \\
+  $\bw^\top\bx$ & Dot product: $w_1 x_1 + w_2 x_2 + \cdots + w_d x_d$ (a single number) \\
+  $\bW\bx$ & Matrix-vector multiplication: transforms vector $\bx$ into a new vector \\
+  $\odot$ & Element-wise (Hadamard) multiplication: $(a \odot b)_i = a_i \cdot b_i$ \\
+  $\bm{v}^\top$ & Transpose of vector $\bm{v}$: turns a column into a row \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Model parameters}}} \\[2pt]
+  $\btheta$ & All learnable parameters of a model, collected into one vector \\
+  $\bW^{(\ell)}$ & Weight matrix at layer $\ell$ of a neural network \\
+  $\bb^{(\ell)}$ & Bias vector at layer $\ell$ \\
+  $L$ & Total number of layers in a neural network \\
+  $\ell$ & Index for a layer, $\ell = 1, \ldots, L$ \\
+  $n_\ell$ & Number of neurons in layer $\ell$ \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Neural network internals}}} \\[2pt]
+  $\bz^{(\ell)}$ & Pre-activation: the linear combination $\bW^{(\ell)}\ba^{(\ell-1)}+\bb^{(\ell)}$ before the activation function \\
+  $\ba^{(\ell)}$ & Post-activation: the output of layer $\ell$ after applying $g^{(\ell)}$; also called the \emph{activation} \\
+  $g^{(\ell)}$ & Activation function at layer $\ell$ (e.g.\ ReLU, sigmoid) \\
+  $g'$ & Derivative of the activation function $g$ \\
+  $\bm{\delta}^{(\ell)}$ & Error signal (gradient of loss w.r.t.\ pre-activation $\bz^{(\ell)}$) used in backpropagation \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Probability and statistics}}} \\[2pt]
+  $\E[X]$ & Expected value (average) of random variable $X$ \\
+  $\Var(X)$ & Variance of $X$: measures how spread out $X$ is around its mean \\
+  $p_{\text{data}}$ & The true (unknown) probability distribution that generated the data \\
+  $\sim$ & ``Drawn from'' (e.g.\ $x \sim p$ means $x$ is sampled from distribution $p$) \\
+  $\sigma^2$ & Variance of noise in the data (irreducible error) \\
+  $\varepsilon$ & Noise term in data generation: $y = f^*(\bx) + \varepsilon$ \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Loss and risk}}} \\[2pt]
+  $\ell(\hat{y}, y)$ & Loss function: measures how wrong prediction $\hat{y}$ is compared to truth $y$ \\
+  $\loss(\btheta)$ & Total loss (or cost): average loss over the training set \\
+  $\hat{R}(\btheta)$ & Empirical risk: average loss on the training data \\
+  $R(\btheta)$ & True (population) risk: average loss over the entire data distribution \\
+  $f^*$ & The true underlying function we are trying to learn (never directly observed) \\
+  $\hat{f}$ & The learned function (our model's best estimate of $f^*$) \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Calculus and optimisation}}} \\[2pt]
+  $\frac{\partial f}{\partial x}$ & Partial derivative of $f$ with respect to $x$: rate of change of $f$ if only $x$ changes \\
+  $\bnabla_{\btheta}\loss$ & Gradient of loss w.r.t.\ all parameters: vector of all partial derivatives \\
+  $\eta$ & Learning rate: controls how big each gradient descent step is \\
+  $\leftarrow$ & Assignment: ``update the value on the left to be the right-hand side'' \\
+  $\lambda$ & Regularisation strength: higher means stronger penalty on model complexity \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Random Forests}}} \\[2pt]
+  $B$ & Number of trees in the forest \\
+  $b$ & Index for a tree, $b = 1, \ldots, B$ \\
+  $T_b$ & The $b$-th decision tree \\
+  $m$ & Number of features randomly sampled at each split ($m \leq d$) \\
+  $\dataset_b^*$ & Bootstrap sample used to train tree $T_b$ \\
+  $\rho$ & Pairwise correlation between trees: how similar their predictions are \\
+  $\mathcal{B}_i$ & Set of trees for which example $i$ is out-of-bag (not in the training set) \\
+  $\Delta I(t)$ & Impurity reduction at tree node $t$ \\
+  $n_t$ & Number of training samples that reach node $t$ \\[6pt]
+
+  \multicolumn{2}{l}{\textit{\textbf{Other mathematical notation}}} \\[2pt]
+  $|S|$ & Cardinality (size) of set $S$: the number of elements it contains \\
+  $\lfloor x \rfloor$ & Floor function: round $x$ down to the nearest integer \\
+  $\sup$ & Supremum: the least upper bound (for continuous sets, essentially the maximum) \\
+  $\xrightarrow{P}$ & Convergence in probability \\
+  $\mathbb{1}[\text{condition}]$ & Indicator function: equals 1 if condition is true, 0 otherwise \\
+  $\varepsilon$ (small) & A small positive number representing an arbitrarily tight tolerance \\
+  $\log$ & Natural logarithm (base $e$) unless stated otherwise \\
+  $\log_2$ & Logarithm base 2 (used in entropy formulas) \\
+\end{longtable}
+
+% ─── Table of Contents ────────────────────────────────────────────────────────
+\newpage
+\tableofcontents
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SECTION 1 – FOUNDATIONS
+% ╚══════════════════════════════════════════════════════╝
+\section{Introduction and Foundations of Machine Learning}
+
+\subsection{What Is Machine Learning?}
+
+Machine learning (ML) is a branch of artificial intelligence concerned with building algorithms that \emph{learn from data}. Rather than programming explicit rules (``if temperature $>$ 38°C, diagnose fever''), we show the system thousands of examples and let it discover the rules by itself.
+
+\begin{greybox}[Analogy: Learning to Ride a Bike]
+  You could try to learn cycling from a physics textbook. Or you could just get on a bike, fall, adjust, and repeat. Machine learning is the second approach applied to computers: instead of hand-crafting rules, we let the machine \emph{practice} on data until it gets good.
+\end{greybox}
+
+\begin{keybox}[Formal Definition (Mitchell, 1997)]
+  A computer program is said to \textbf{learn} from experience $E$ with respect to task $T$ and performance measure $P$ if its performance at $T$, as measured by $P$, improves with experience $E$.
+  
+  \smallskip
+  \textit{Example}: $T$ = classify email as spam or not; $E$ = thousands of labelled emails; $P$ = fraction correctly classified.
+\end{keybox}
+
+\subsection{Fundamental Concepts}
+
+\subsubsection{Data, Features, and Labels}
+
+\begin{definition}[Dataset]
+  A \textbf{dataset} $\dataset = \{(\bx^{(i)}, y^{(i)})\}_{i=1}^{n}$ is a collection of $n$ pairs, where:
+  \begin{itemize}
+    \item $\bx^{(i)} \in \R^d$ is the \textbf{feature vector} of example $i$: a list of $d$ numbers describing that example. For instance, for a house: $[150\text{ m}^2,\; 3\text{ rooms},\; 1985\text{ year built}]$.
+    \item $y^{(i)}$ is the \textbf{label} (target output). For regression problems, $y^{(i)} \in \R$ (a continuous number, like price). For $K$-class classification, $y^{(i)} \in \{1, \ldots, K\}$ (a discrete category, like ``spam'' vs.\ ``not spam'').
+  \end{itemize}
+\end{definition}
+
+\begin{plain}
+  \textbf{In plain words:} Think of the dataset as a spreadsheet. Each row is one example (one house, one patient, one email). The columns except the last are the \emph{features} (describing the example); the last column is the \emph{label} (what we want to predict).
+\end{plain}
+
+\subsubsection{The Three Learning Paradigms}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Paradigm} & \textbf{What data do we have?} & \textbf{Goal} \\
+    \midrule
+    Supervised & Labelled pairs $(\bx, y)$ & Learn $f: \bx \mapsto y$ \\
+    Unsupervised & Only inputs $\bx$, no labels & Discover hidden structure \\
+    Reinforcement & Agent acts; receives rewards & Maximise cumulative reward \\
+    \bottomrule
+  \end{tabular}
+  \caption{Three main learning paradigms. This document covers \textbf{supervised learning} only.}
+\end{table}
+
+\subsubsection{Hypothesis Class, Loss, and Risk}
+\label{sec:risk}
+
+A learning algorithm does not search blindly for any function. It restricts its search to a \textbf{hypothesis class} $\hypothesis$—a family of functions with a particular structure (e.g.\ all neural networks with a given architecture, or all linear functions).
+
+\begin{definition}[Loss Function]
+  A \textbf{loss function} $\ell(\hat{y}, y)$ measures how wrong the model's prediction $\hat{y}$ is compared to the true label $y$. It returns a non-negative number: $\ell = 0$ means a perfect prediction; larger values mean worse predictions.
+  
+  Common examples:
+  \begin{align*}
+    \text{Squared loss (regression):} \quad & \ell(\hat{y}, y) = (\hat{y} - y)^2 \\
+    \text{Zero-one loss (classification):} \quad & \ell(\hat{y}, y) = \mathbb{1}[\hat{y} \neq y]
+  \end{align*}
+\end{definition}
+
+\begin{definition}[Empirical Risk]
+  Given a model $f_{\btheta}$ parameterised by $\btheta$, the \textbf{empirical risk} is the average loss over the training data:
+  \[
+    \hat{R}(\btheta) = \frac{1}{n}\sum_{i=1}^{n} \ell\!\left(f_{\btheta}(\bx^{(i)}),\, y^{(i)}\right).
+  \]
+\end{definition}
+
+\begin{orangebox}[Reading this equation]
+  \begin{itemize}
+    \item $\frac{1}{n}\sum_{i=1}^{n}(\cdots)$ — sum the quantity in brackets over all $n$ examples, then divide by $n$ to get the average.
+    \item $f_{\btheta}(\bx^{(i)})$ — feed the $i$-th input through our model; $\btheta$ are the learned parameters (weights, etc.).
+    \item $\ell(\cdot, y^{(i)})$ — compare the model's output against the true label of example $i$.
+    \item The result $\hat{R}$ is a single number: the model's average mistake across all training examples.
+  \end{itemize}
+\end{orangebox}
+
+The \textbf{true risk} (what we actually care about) is the expected loss on \emph{new, unseen} data:
+\[
+  R(\btheta) = \E_{(\bx,y) \sim p_{\text{data}}}\!\left[\ell\!\left(f_{\btheta}(\bx), y\right)\right].
+\]
+
+\begin{plain}
+  $p_{\text{data}}$ is the unknown distribution that generated all the data. $R(\btheta)$ asks: ``on average, how wrong would my model be on a fresh example drawn from the real world?'' We cannot compute $R$ directly (we don't know $p_{\text{data}}$), so we use $\hat{R}$ as a stand-in. The whole art of ML is ensuring $\hat{R}$ is a good proxy for $R$.
+\end{plain}
+
+The principle of minimising $\hat{R}$ over $\btheta$ is called \textbf{Empirical Risk Minimisation (ERM)}.
+
+\subsection{The Bias--Variance Tradeoff}
+
+This is perhaps the single most important concept in all of supervised learning.
+
+\begin{greybox}[Intuition: The Dart Thrower]
+  Imagine throwing darts at a target. If your throws are consistently off-centre, you have high \textbf{bias} (systematic error). If your throws are scattered randomly, you have high \textbf{variance}. A good player has low bias \emph{and} low variance.
+  
+  In ML: bias comes from a model that is too simple to capture the true pattern; variance comes from a model that is too sensitive to the specific training examples it saw.
+\end{greybox}
+
+\begin{theorem}[Bias--Variance Decomposition]
+  \label{thm:bv}
+  For squared-error loss and a randomly chosen training set $\dataset$, the expected mean-squared error of predictor $\hat{f}$ at any point $\bx$ decomposes as:
+  \[
+    \underbrace{\E\!\left[(y - \hat{f}(\bx))^2\right]}_{\text{Total Error}}
+    = \underbrace{\Bigl(\E[\hat{f}(\bx)] - f^*(\bx)\Bigr)^2}_{\Bias^2(\hat{f})}
+      + \underbrace{\E\!\left[\Bigl(\hat{f}(\bx) - \E[\hat{f}(\bx)]\Bigr)^2\right]}_{\Var(\hat{f})}
+      + \underbrace{\sigma^2}_{\text{Irreducible Noise}},
+  \]
+  where $f^*$ is the true function and $\sigma^2 = \Var(\varepsilon)$ is the noise variance.
+\end{theorem}
+
+\begin{orangebox}[Reading this theorem]
+  \begin{itemize}
+    \item $\E[\hat{f}(\bx)]$ — the \emph{average prediction} of our model at point $\bx$, if we were to train on many different datasets drawn from the same distribution. This is a theoretical quantity, not something we compute in practice.
+    \item $\Bias^2(\hat{f}) = \bigl(\E[\hat{f}(\bx)] - f^*(\bx)\bigr)^2$ — the \emph{squared difference} between what the model predicts on average and the truth. High bias $=$ model is systematically wrong.
+    \item $\Var(\hat{f}) = \E\bigl[(\hat{f}(\bx) - \E[\hat{f}(\bx)])^2\bigr]$ — how much the model's prediction \emph{fluctuates} around its own mean across different training sets. High variance $=$ model is unstable.
+    \item $\sigma^2$ — noise intrinsic to the data itself (measurement errors, random fluctuations). \emph{No model can beat this floor.}
+    \item The theorem says: \textbf{Total Error = Bias$^2$ + Variance + Unavoidable Noise}.
+  \end{itemize}
+\end{orangebox}
+
+\begin{keybox}[Practical consequence]
+  \begin{itemize}
+    \item A \textbf{too-simple} model (few parameters, e.g.\ a linear function for a non-linear problem): high bias, low variance. It misses the true pattern consistently.
+    \item A \textbf{too-complex} model (many parameters, e.g.\ a very deep network on little data): low bias, high variance. It fits the training data perfectly but is unstable.
+    \item The art of ML is choosing a model complexity that balances both.
+  \end{itemize}
+\end{keybox}
+
+\begin{purplebox}[Concept Check]
+  A model achieves 99\% training accuracy and 60\% test accuracy. Which is larger, its bias or its variance? Why?
+  
+  \smallskip
+  \textit{Answer:} The model has \textbf{high variance} (and low bias). It fits the training data almost perfectly (low bias) but performs poorly on new data—it has overfit, meaning small changes in the data produce large changes in predictions.
+\end{purplebox}
+
+\subsection{Overfitting, Regularisation, and Generalisation}
+
+\begin{definition}[Overfitting and Underfitting]
+  \begin{itemize}
+    \item \textbf{Overfitting}: $\hat{R}(\btheta) \ll R(\btheta)$. The model does well on training data but poorly on new data. It has ``memorised'' the data instead of learning the underlying pattern.
+    \item \textbf{Underfitting}: both $\hat{R}(\btheta)$ and $R(\btheta)$ are large. The model is too simple to capture the pattern even in the training data.
+    \item \textbf{Good generalisation}: $\hat{R}(\btheta) \approx R(\btheta)$, and both are small.
+  \end{itemize}
+\end{definition}
+
+\textbf{Regularisation} is the technique of deliberately adding a penalty to the loss function to discourage overly complex models:
+\[
+  \hat{R}_{\text{reg}}(\btheta) = \underbrace{\hat{R}(\btheta)}_{\text{fit the data}} + \underbrace{\lambda\,\Omega(\btheta)}_{\text{keep it simple}},
+\]
+where $\lambda > 0$ controls how strongly we penalise complexity, and $\Omega(\btheta)$ measures complexity. Two standard choices:
+\begin{align*}
+  \text{L2 (Ridge):} \quad & \Omega(\btheta) = \norm{\btheta}_2^2 = \sum_j \theta_j^2 \qquad\text{penalises large weights} \\
+  \text{L1 (Lasso):} \quad & \Omega(\btheta) = \norm{\btheta}_1 = \sum_j |\theta_j| \qquad\text{forces many weights to zero (sparsity)}
+\end{align*}
+
+\begin{plain}
+  \textbf{Intuition:} L2 regularisation says ``don't let any single weight grow too large''. L1 says ``use as few features as possible''. Both nudge the model towards simpler solutions that generalise better.
+\end{plain}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SECTION 2 – NEURAL NETWORKS
+% ╚══════════════════════════════════════════════════════╝
+\section{Neural Networks}
+
+\subsection{Biological Inspiration and Intuition}
+
+The human brain contains roughly 86 billion neurons. Each neuron receives electrical signals from thousands of other neurons through its \emph{dendrites}. It sums these signals, and if the total exceeds a threshold, it \emph{fires}---sending its own signal along its \emph{axon} to yet more neurons. Complex cognition emerges from this vast, interconnected network.
+
+Artificial neural networks (ANNs) are a mathematical abstraction of this process. The core observation: if we connect many \emph{simple} units in layers, we can approximate extraordinarily complex input--output relationships.
+
+\begin{greybox}[Analogy: A Pipeline of Transformations]
+  Imagine a factory assembly line. The raw material (input $\bx$) enters at one end. Each station (layer) applies a transformation. The finished product (prediction $\hat{y}$) exits at the other end. Training the network means adjusting the settings of each station so the final product matches what we want.
+\end{greybox}
+
+\subsection{The Perceptron: The Simplest Neural Unit}
+
+Before stacking layers, let us understand a single neuron. The \textbf{perceptron} is the simplest model of an artificial neuron.
+
+\begin{definition}[Perceptron]
+  Given an input vector $\bx \in \R^d$, a weight vector $\bw \in \R^d$, and a scalar bias $b \in \R$, the \textbf{perceptron} outputs:
+  \[
+    \hat{y} = \sign\!\left(\underbrace{\bw^\top \bx}_{\text{weighted sum}} + \underbrace{b}_{\text{bias}}\right)
+            = \sign\!\left(\sum_{j=1}^{d} w_j x_j + b\right).
+  \]
+\end{definition}
+
+\begin{orangebox}[Reading the perceptron equation]
+  \begin{itemize}
+    \item $w_j$ is the \emph{importance weight} the model assigns to feature $j$. A large positive $w_j$ means feature $j$ strongly pushes towards a positive prediction; a large negative $w_j$ pushes negative.
+    \item $\bw^\top \bx = \sum_j w_j x_j$ is the \emph{dot product}: multiply each feature by its weight, then add everything up. This is a single number summarising the total evidence.
+    \item $b$ is a \emph{bias} (or intercept): it shifts the decision threshold. Without it, the decision boundary would always pass through the origin.
+    \item $\sign(z) = +1$ if $z \geq 0$, else $-1$: this turns the continuous sum into a binary decision.
+  \end{itemize}
+\end{orangebox}
+
+\begin{plain}
+  \textbf{Limitation:} A perceptron can only separate two classes with a straight line (in 2D) or a flat hyperplane (in higher dimensions). It fails completely on problems where no such line exists, like XOR.
+\end{plain}
+
+\subsection{Feedforward Neural Networks (Multi-Layer Perceptrons)}
+
+By stacking many perceptron-like units in layers, and replacing the hard $\sign$ with smooth \emph{activation functions}, we obtain a \textbf{feedforward neural network} (also called a Multi-Layer Perceptron, or MLP).
+
+\subsubsection{Architecture}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    neuron/.style={circle, draw=mainblue, fill=lightblue, minimum size=0.85cm, thick, font=\small},
+    every edge/.style={->, gray!70, thin}
+  ]
+    % Input layer
+    \foreach \i/\label in {1/$x_1$, 2/$x_2$, 3/$x_3$}
+      \node[neuron] (i\i) at (0, -\i*1.5+2.25) {\label};
+    \node[above=0.3cm of i1, text=mainblue, font=\small\bfseries] {Input layer};
+    \node[below=0.2cm of i3, text=maingrey, font=\footnotesize] {$\ba^{(0)} = \bx$};
+
+    % Hidden layer 1
+    \foreach \j in {1,2,3,4}
+      \node[neuron] (h1\j) at (3, -\j*1.2+2.4) {};
+    \node[above=0.3cm of h11, text=mainblue, font=\small\bfseries] {Hidden layer 1};
+    \node[below=0.2cm of h14, text=maingrey, font=\footnotesize] {$\ba^{(1)}$};
+
+    % Hidden layer 2
+    \foreach \j in {1,2,3}
+      \node[neuron] (h2\j) at (6, -\j*1.5+2.25) {};
+    \node[above=0.3cm of h21, text=mainblue, font=\small\bfseries] {Hidden layer 2};
+    \node[below=0.2cm of h23, text=maingrey, font=\footnotesize] {$\ba^{(2)}$};
+
+    % Output layer
+    \foreach \k/\label in {1/$\hat{y}_1$, 2/$\hat{y}_2$}
+      \node[neuron] (o\k) at (9, -\k*1.5+1.5) {\label};
+    \node[above=0.3cm of o1, text=mainblue, font=\small\bfseries] {Output layer};
+    \node[below=0.2cm of o2, text=maingrey, font=\footnotesize] {$\ba^{(3)}=\hat{\by}$};
+
+    % Connections
+    \foreach \i in {1,2,3} \foreach \j in {1,2,3,4}
+      \draw (i\i) -- (h1\j);
+    \foreach \i in {1,2,3,4} \foreach \j in {1,2,3}
+      \draw (h1\i) -- (h2\j);
+    \foreach \i in {1,2,3} \foreach \k in {1,2}
+      \draw (h2\i) -- (o\k);
+
+    % Layer labels at bottom
+    \node at (0,-4.2) [text=maingrey, font=\footnotesize] {$\ell=0$};
+    \node at (3,-4.2) [text=maingrey, font=\footnotesize] {$\ell=1$};
+    \node at (6,-4.2) [text=maingrey, font=\footnotesize] {$\ell=2$};
+    \node at (9,-4.2) [text=maingrey, font=\footnotesize] {$\ell=3$};
+  \end{tikzpicture}
+  \caption{A feedforward neural network with 3 inputs, 2 hidden layers, and 2 outputs. Every neuron in one layer is connected to every neuron in the next (``fully connected''). Data flows left to right.}
+\end{figure}
+
+The network transforms the input $\bx$ through $L$ layers:
+\[
+  \bx = \ba^{(0)} \;\longrightarrow\; \ba^{(1)} \;\longrightarrow\; \cdots \;\longrightarrow\; \ba^{(L)} = \hat{\by}.
+\]
+
+At each layer $\ell$, two operations happen:
+\begin{align}
+  \bz^{(\ell)} &= \bW^{(\ell)}\,\ba^{(\ell-1)} + \bb^{(\ell)}, \label{eq:linear} \\
+  \ba^{(\ell)} &= g^{(\ell)}\!\left(\bz^{(\ell)}\right). \label{eq:activation}
+\end{align}
+
+\begin{orangebox}[Reading equations (\ref{eq:linear}) and (\ref{eq:activation})]
+  \textbf{Equation \eqref{eq:linear} — the linear step:}
+  \begin{itemize}
+    \item $\bW^{(\ell)} \in \R^{n_\ell \times n_{\ell-1}}$: the \emph{weight matrix} of layer $\ell$. It has one row per neuron in layer $\ell$ and one column per neuron in layer $\ell-1$. Entry $W_{jk}$ is the strength of the connection from neuron $k$ below to neuron $j$ above.
+    \item $\ba^{(\ell-1)}$: the output of the previous layer (the inputs to this layer).
+    \item $\bb^{(\ell)} \in \R^{n_\ell}$: the \emph{bias vector}—one bias per neuron in this layer.
+    \item $\bz^{(\ell)}$: the \emph{pre-activation} vector. It is a weighted sum of all incoming signals plus a bias, computed in parallel for all neurons in layer $\ell$.
+  \end{itemize}
+  \textbf{Equation \eqref{eq:activation} — the nonlinear step:}
+  \begin{itemize}
+    \item $g^{(\ell)}$: the \emph{activation function}, applied element-wise to each entry of $\bz^{(\ell)}$.
+    \item $\ba^{(\ell)}$: the \emph{post-activation} vector—the final output of layer $\ell$, passed as input to layer $\ell+1$.
+    \item Without a nonlinear $g$, stacking layers would produce another linear map and achieve nothing. The activation function is what gives the network its expressive power.
+  \end{itemize}
+\end{orangebox}
+
+\subsubsection{Activation Functions}
+
+\begin{table}[H]
+  \centering
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Name} & \textbf{Formula} & \textbf{Output range} & \textbf{Typical use} \\
+    \midrule
+    Sigmoid    & $\sigma(z) = \dfrac{1}{1+e^{-z}}$
+               & $(0, 1)$ & Binary output probability \\[8pt]
+    Tanh       & $\tanh(z) = \dfrac{e^z - e^{-z}}{e^z + e^{-z}}$
+               & $(-1, 1)$ & Hidden layers (centred) \\[8pt]
+    ReLU       & $\text{ReLU}(z) = \max(0,\,z)$
+               & $[0, \infty)$ & Hidden layers (default) \\[4pt]
+    Leaky ReLU & $\max(\alpha z,\,z),\; \alpha \ll 1$
+               & $(-\infty,\infty)$ & Hidden layers (avoids ``dead neurons'') \\[4pt]
+    Softmax    & $\softmax(\bz)_k = \dfrac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}$
+               & $(0,1)^K,\;\sum=1$ & Multi-class output \\
+    \bottomrule
+  \end{tabular}
+  \caption{Common activation functions. ReLU is the standard choice for hidden layers in modern deep learning.}
+\end{table}
+
+\begin{plain}
+  \textbf{Why does Softmax turn scores into probabilities?} Each $e^{z_k}$ is always positive. Dividing by $\sum_j e^{z_j}$ ensures all outputs are positive and sum to 1---the defining properties of a probability distribution. Higher $z_k$ $\Rightarrow$ higher probability for class $k$.
+\end{plain}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=13cm, height=5cm,
+        xmin=-3, xmax=3, ymin=-1.2, ymax=3.5,
+        axis lines=center,
+        xlabel={$z$ (pre-activation input)},
+        ylabel={$g(z)$ (output)},
+        legend pos=north west,
+        grid=both, grid style={gray!20},
+        tick label style={font=\small},
+        legend style={font=\small},
+    ]
+      \addplot[mainblue,  thick, domain=-3:3, samples=100] {1/(1+exp(-x))};
+      \addlegendentry{Sigmoid}
+      \addplot[accent, thick, domain=-3:3, samples=100] {tanh(x)};
+      \addlegendentry{Tanh}
+      \addplot[maingreen, thick] coordinates {(-3,0)(0,0)(3,3)};
+      \addlegendentry{ReLU}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Sigmoid squashes any input into $(0,1)$; Tanh into $(-1,1)$; ReLU passes positive inputs unchanged and zeroes out negatives. All three introduce nonlinearity, enabling the network to learn complex patterns.}
+\end{figure}
+
+\subsection{The Universal Approximation Theorem}
+
+\begin{theorem}[Universal Approximation --- Cybenko 1989, Hornik 1991]
+  \label{thm:uat}
+  Let $g: \R \to \R$ be a continuous, bounded, non-constant function (e.g.\ sigmoid or tanh). Then for any continuous target function $f: [0,1]^d \to \R$ and any desired precision $\varepsilon > 0$, there exists a single-hidden-layer neural network $F$ with a \emph{finite} number of neurons such that:
+  \[
+    \sup_{\bx \in [0,1]^d} \left|F(\bx) - f(\bx)\right| < \varepsilon.
+  \]
+\end{theorem}
+
+\begin{orangebox}[Reading the Universal Approximation Theorem]
+  \begin{itemize}
+    \item $[0,1]^d$ is the $d$-dimensional unit hypercube---the space of all inputs with each coordinate between 0 and 1 (inputs can always be rescaled to fit here).
+    \item $f: [0,1]^d \to \R$ is \emph{any} continuous function, no matter how complicated. Think of it as the true pattern hidden in the data.
+    \item $\varepsilon > 0$ is an arbitrarily small tolerance---we can get as close to perfect as we want.
+    \item $\sup_{\bx} |F(\bx) - f(\bx)|$ is the \emph{worst-case error} across all inputs. The theorem says this can be made smaller than $\varepsilon$.
+    \item In plain terms: \textbf{a wide enough single hidden-layer network can approximate any continuous function}, no matter how wiggly or complex.
+  \end{itemize}
+\end{orangebox}
+
+\begin{keybox}[What this theorem does and does not say]
+  \textbf{What it says:} The network architecture is expressive enough in principle.
+  
+  \textbf{What it does NOT say:}
+  \begin{itemize}
+    \item How many neurons are needed (could be astronomically many for complex functions).
+    \item How to find the right weights (there is no constructive proof).
+    \item That training will converge to a good solution.
+  \end{itemize}
+  In practice, \textbf{depth} (more layers) is far more parameter-efficient than width alone. Deep networks can represent exponentially more functions with the same number of parameters as shallow ones.
+\end{keybox}
+
+\subsection{Training: Loss Functions}
+
+\subsubsection{Regression}
+
+For predicting a continuous output (e.g.\ house price), the standard choice is the \textbf{Mean Squared Error (MSE)}:
+\[
+  \loss_{\text{MSE}}(\btheta) = \frac{1}{n}\sum_{i=1}^{n}\underbrace{\left(y^{(i)} - \hat{y}^{(i)}\right)^2}_{\text{squared error on example } i}.
+\]
+\begin{plain}
+  Squaring serves two purposes: it makes errors positive (so over- and under-predictions do not cancel), and it penalises large errors more severely than small ones. A prediction that is 10 units off contributes 100 to the loss---100 times more than a prediction that is 1 unit off.
+\end{plain}
+
+\subsubsection{Binary Classification}
+
+For predicting one of two classes ($y \in \{0, 1\}$), with the model outputting a probability $\hat{p} = \sigmoid(\bw^\top\bx) \in (0,1)$, we use \textbf{binary cross-entropy}:
+\[
+  \loss_{\text{BCE}}(\btheta) = -\frac{1}{n}\sum_{i=1}^{n}\Bigl[
+    \underbrace{y^{(i)}\log\hat{p}^{(i)}}_{\text{reward when true label is 1}}
+    + \underbrace{(1 - y^{(i)})\log(1 - \hat{p}^{(i)})}_{\text{reward when true label is 0}}
+  \Bigr].
+\]
+\begin{plain}
+  When $y^{(i)} = 1$: only the first term survives, contributing $-\log\hat{p}^{(i)}$. If $\hat{p}^{(i)} \approx 1$ (confident and correct), $-\log 1 = 0$---no loss. If $\hat{p}^{(i)} \approx 0$ (confident and wrong), $-\log 0 = +\infty$---severe penalty. The logarithm thus strongly punishes confident wrong predictions. The negative sign flips it so we \emph{minimise} the loss.
+\end{plain}
+
+\subsubsection{Multi-class Classification}
+
+For $K > 2$ classes with softmax output $\hat{p}_k^{(i)} \in (0,1)$, we use \textbf{categorical cross-entropy}:
+\[
+  \loss_{\text{CE}}(\btheta) = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} \underbrace{\mathbb{1}[y^{(i)} = k]}_{\text{1 only for the true class}} \cdot \log \hat{p}_k^{(i)}.
+\]
+\begin{plain}
+  For each example $i$, only the term corresponding to the true class $k = y^{(i)}$ is non-zero (the indicator function kills all others). The loss is thus simply $-\log \hat{p}_{y^{(i)}}^{(i)}$: we want the model to assign a high probability to the correct class.
+\end{plain}
+
+\subsection{Backpropagation: How Neural Networks Learn}
+
+Training means finding parameters $\btheta = \{\bW^{(\ell)}, \bb^{(\ell)}\}_{\ell=1}^{L}$ that minimise $\loss(\btheta)$. The workhorse is \textbf{gradient descent}:
+\[
+  \btheta \;\leftarrow\; \btheta - \eta\,\underbrace{\bnabla_{\btheta}\loss(\btheta)}_{\text{gradient: direction of steepest increase}}.
+\]
+\begin{plain}
+  Think of $\loss(\btheta)$ as a mountainous landscape and $\btheta$ as your position. The gradient $\bnabla_{\btheta}\loss$ points uphill. Subtracting it (and scaling by $\eta$) moves you \emph{downhill}---towards lower loss. Repeat many times and you descend to a valley (a local minimum). $\eta$ (the \emph{learning rate}) is your step size: too large and you overshoot; too small and you take forever.
+\end{plain}
+
+To apply gradient descent, we need $\bnabla_{\btheta}\loss$---the derivative of the loss with respect to \emph{every single weight} in the network. This is what \textbf{backpropagation} computes, efficiently.
+
+\subsubsection{The Chain Rule of Calculus}
+
+Backpropagation is an application of the multivariate \textbf{chain rule}: if $h = f(g(x))$, then:
+\[
+  \frac{dh}{dx} = \frac{df}{dg} \cdot \frac{dg}{dx}.
+\]
+\begin{plain}
+  Example: if $h = (3x + 1)^2$, we can write $g = 3x+1$ and $f = g^2$. Chain rule gives $\frac{dh}{dx} = 2g \cdot 3 = 6(3x+1)$. Neural networks are just very long compositions of functions; the chain rule applies recursively through every layer.
+\end{plain}
+
+\subsubsection{The Two Passes}
+
+\begin{enumerate}
+  \item \textbf{Forward pass}: feed $\bx$ through the network, computing and \emph{storing} $\bz^{(\ell)}$ and $\ba^{(\ell)}$ at every layer, and finally the loss $\loss$.
+  \item \textbf{Backward pass}: starting from the output layer, propagate error signals \emph{backwards} through the network, computing the gradient of the loss with respect to each parameter.
+\end{enumerate}
+
+Define the \textbf{error signal} at layer $\ell$:
+\[
+  \bm{\delta}^{(\ell)} = \frac{\partial \loss}{\partial \bz^{(\ell)}},
+\]
+which measures how much the loss changes if we nudge the pre-activations at layer $\ell$.
+
+The gradients with respect to the parameters are then:
+\begin{align}
+  \frac{\partial \loss}{\partial \bW^{(\ell)}} &= \bm{\delta}^{(\ell)}\!\left(\ba^{(\ell-1)}\right)^\top, \label{eq:gradW}\\
+  \frac{\partial \loss}{\partial \bb^{(\ell)}}  &= \bm{\delta}^{(\ell)}. \label{eq:gradb}
+\end{align}
+
+\begin{orangebox}[Reading equations \eqref{eq:gradW} and \eqref{eq:gradb}]
+  \begin{itemize}
+    \item $\frac{\partial \loss}{\partial W_{jk}^{(\ell)}}$ is the answer to: ``if I increase weight $W_{jk}$ by a tiny amount, how much does the loss change?''
+    \item Equation~\eqref{eq:gradW} says: the gradient matrix is the \emph{outer product} of the error signal $\bm{\delta}^{(\ell)}$ and the previous layer's activation $\ba^{(\ell-1)}$. This makes sense: the gradient for weight $W_{jk}$ depends on both (a) how much neuron $j$'s error signal is and (b) how active neuron $k$ was in the previous layer.
+    \item Equation~\eqref{eq:gradb} is simpler: the bias gradient equals the error signal directly.
+  \end{itemize}
+\end{orangebox}
+
+The error signals are computed recursively, from the output layer backwards:
+\begin{align}
+  \bm{\delta}^{(L)}    &= \frac{\partial \loss}{\partial \ba^{(L)}} \odot {g^{(L)}}'(\bz^{(L)}), \label{eq:deltaL}\\
+  \bm{\delta}^{(\ell)} &= \left(\bW^{(\ell+1)}\right)^\top \bm{\delta}^{(\ell+1)} \odot {g^{(\ell)}}'(\bz^{(\ell)}). \label{eq:delta}
+\end{align}
+
+\begin{orangebox}[Reading the backpropagation recursion]
+  \begin{itemize}
+    \item Equation \eqref{eq:deltaL} starts at the output layer: differentiate the loss directly with respect to $\ba^{(L)}$, then multiply element-wise ($\odot$) by ${g^{(L)}}'(\bz^{(L)})$---the derivative of the output activation.
+    \item Equation \eqref{eq:delta} is the recursion: the error signal at layer $\ell$ equals the error signal from layer $\ell+1$, propagated \emph{back} through the weight matrix $(\bW^{(\ell+1)})^\top$, then scaled by the derivative of the current activation ${g^{(\ell)}}'(\bz^{(\ell)})$.
+    \item The $\odot$ symbol: element-wise multiplication---multiply the $j$-th entry of one vector by the $j$-th entry of the other.
+    \item ${g}'(\bz)$: the derivative of the activation function evaluated at $\bz$. For ReLU, this is 1 if $z > 0$ and 0 otherwise. Importantly, this is why the stored values $\bz^{(\ell)}$ from the forward pass are needed.
+  \end{itemize}
+\end{orangebox}
+
+\begin{keybox}[Why Backpropagation is Efficient]
+  A naive approach to computing the gradient of every weight would require as many forward passes as there are parameters---potentially millions. Backpropagation computes \emph{all} gradients in just two passes (one forward, one backward) by cleverly reusing intermediate results through dynamic programming. This is what makes training large networks feasible.
+\end{keybox}
+
+\subsection{Optimisation Algorithms}
+
+\subsubsection{Stochastic and Mini-Batch Gradient Descent}
+
+Full gradient descent requires computing $\bnabla_{\btheta}\loss$ over all $n$ examples---expensive for large datasets. Instead, we estimate the gradient from a random \textbf{mini-batch} $\mathcal{B}$ of $B \ll n$ examples:
+\[
+  \btheta \leftarrow \btheta - \eta\,\bnabla_{\btheta}\hat{\loss}_{\mathcal{B}}(\btheta).
+\]
+\begin{plain}
+  This is like tasting a small spoonful of soup to judge its saltiness, rather than drinking the whole pot. The estimate is noisy but much cheaper, and the noise can actually help escape poor local minima.
+\end{plain}
+
+\subsubsection{Adam Optimiser}
+
+\textbf{Adam} (Adaptive Moment Estimation, Kingma \& Ba 2015) is the most popular optimiser for deep learning. It maintains a running estimate of both the gradient mean and variance, and adapts the learning rate for each parameter individually:
+\begin{align*}
+  \bm{m}_t &= \underbrace{\beta_1}_{\approx 0.9} \bm{m}_{t-1} + (1-\beta_1)\,\bm{g}_t
+             \explain{exponential moving average of gradients (``momentum'')} \\
+  \bm{v}_t &= \underbrace{\beta_2}_{\approx 0.999} \bm{v}_{t-1} + (1-\beta_2)\,\bm{g}_t^2
+             \explain{exponential moving average of squared gradients (``velocity'')} \\
+  \hat{\bm{m}}_t &= \frac{\bm{m}_t}{1-\beta_1^t}, \quad
+  \hat{\bm{v}}_t = \frac{\bm{v}_t}{1-\beta_2^t}
+             \explain{bias corrections for initialisation at zero} \\
+  \btheta_t &= \btheta_{t-1} - \frac{\eta}{\sqrt{\hat{\bm{v}}_t} + \epsilon}\,\hat{\bm{m}}_t
+             \explain{update: small step for uncertain params, large for consistent ones}
+\end{align*}
+
+\begin{plain}
+  $\bm{g}_t$ is the gradient at step $t$. Adam divides the update by $\sqrt{\hat{\bm{v}}_t}$: if a parameter's gradient has been large and consistent (large $\hat{\bm{v}}_t$), the effective step shrinks, preventing overshooting. $\epsilon \approx 10^{-8}$ prevents division by zero.
+\end{plain}
+
+\subsection{Regularisation Techniques for Neural Networks}
+
+\subsubsection{Weight Decay (L2 Regularisation)}
+
+Add a penalty proportional to the sum of squared weights:
+\[
+  \loss_{\text{reg}} = \loss + \frac{\lambda}{2}\sum_{\ell}\sum_{i,j}\left(W_{ij}^{(\ell)}\right)^2.
+\]
+\begin{plain}
+  This discourages the model from assigning extreme weights to any particular connection. The factor $\frac{1}{2}$ is a mathematical convenience (it cancels with the 2 from differentiating the square). The gradient update effectively shrinks each weight slightly at every step: $\btheta \leftarrow \btheta(1 - \eta\lambda) - \eta\bnabla\loss$.
+\end{plain}
+
+\subsubsection{Dropout}
+
+During \emph{training}, each neuron is independently set to zero with probability $p$ (``dropped out''). At \emph{test time}, all neurons are active, and their outputs are scaled by $(1-p)$.
+
+\begin{plain}
+  Dropout prevents neurons from co-adapting---relying on each other too much. Each neuron must learn to be useful on its own, because it cannot rely on any specific other neuron being present. This forces the network to learn more \emph{redundant} and therefore more \emph{robust} representations.
+\end{plain}
+
+\begin{proposition}
+  Dropout can be interpreted as simultaneously training an ensemble of $2^n$ subnetworks (where $n$ is the number of neurons) and averaging their predictions at test time, at no extra computational cost.
+\end{proposition}
+
+\subsubsection{Batch Normalisation}
+
+For each mini-batch $\mathcal{B} = \{z_1,\ldots,z_B\}$ at a given layer, batch normalisation:
+\begin{enumerate}
+  \item Computes the batch mean $\mu_{\mathcal{B}} = \frac{1}{B}\sum_i z_i$ and variance $\sigma_{\mathcal{B}}^2 = \frac{1}{B}\sum_i(z_i - \mu_{\mathcal{B}})^2$.
+  \item Normalises: $\hat{z}_i = \dfrac{z_i - \mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2 + \epsilon}}$, making the batch have zero mean and unit variance.
+  \item Re-scales with learnable parameters: $\tilde{z}_i = \gamma\,\hat{z}_i + \beta$.
+\end{enumerate}
+\begin{plain}
+  Without normalisation, values deep in the network can grow very large or very small (a problem called \emph{internal covariate shift}), making gradients vanish or explode. Batch norm keeps activations in a healthy range at every layer, allowing much higher learning rates and faster training.
+\end{plain}
+
+\subsection{Strengths and Limitations of Neural Networks}
+
+\begin{table}[H]
+  \centering
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{p{7cm} p{7cm}}
+    \toprule
+    \textbf{Strengths} & \textbf{Limitations} \\
+    \midrule
+    Universal approximation: can model any continuous function &
+    Require large amounts of labelled data \\
+    Automatic feature learning: raw inputs often sufficient &
+    Black box: weights are hard to interpret \\
+    Scale impressively with data and compute &
+    Sensitive to hyperparameters (architecture, $\eta$, $\lambda$) \\
+    State-of-the-art on images, text, speech, and games &
+    Computationally expensive to train \\
+    Transfer learning: pre-trained models generalise broadly &
+    Non-convex loss: no global convergence guarantee \\
+    Flexible outputs: regression, classification, generation &
+    Require careful regularisation to avoid overfitting \\
+    \bottomrule
+  \end{tabular}
+  \caption{Summary of neural network strengths and limitations}
+\end{table}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SECTION 3 – DECISION TREES
+% ╚══════════════════════════════════════════════════════╝
+\section{Decision Trees}
+
+\subsection{Intuition}
+
+A decision tree is a model that makes predictions by asking a sequence of yes/no questions about the input features, following a branching path until it reaches a final answer. It mirrors how humans naturally reason: ``Is it raining? If yes, is it cold? If yes, wear a coat.''
+
+\begin{example}[Weather prediction tree]
+  To predict rain:\\
+  \textit{Is humidity $> 70\%$?}
+  \begin{itemize}
+    \item \textbf{Yes} $\to$ \textit{Is wind speed $< 20$ km/h?}
+    \begin{itemize}
+      \item \textbf{Yes} $\to$ Predict: \textbf{Rain}
+      \item \textbf{No} $\to$ Predict: \textbf{No Rain}
+    \end{itemize}
+    \item \textbf{No} $\to$ Predict: \textbf{No Rain}
+  \end{itemize}
+\end{example}
+
+Each \textbf{internal node} tests one feature against a threshold $\tau$: ``Is $x_j < \tau$?'' The two branches lead to child nodes. \textbf{Leaf nodes} (nodes with no children) contain the final prediction. The tree partitions the feature space into rectangular regions, one per leaf.
+
+\subsection{Impurity Measures: Choosing the Best Split}
+
+The central question in building a tree: \emph{which feature and threshold should we split on?} We want each child node to be as \textbf{pure} as possible---i.e.\ to contain examples from as few classes as possible.
+
+\begin{definition}[Gini Impurity]
+  For a node containing examples from $K$ classes with class proportions $p_1, \ldots, p_K$ (where $\sum_k p_k = 1$):
+  \[
+    G = 1 - \sum_{k=1}^{K} p_k^2.
+  \]
+\end{definition}
+
+\begin{orangebox}[Reading the Gini Impurity formula]
+  \begin{itemize}
+    \item $p_k$ is the fraction of examples in this node that belong to class $k$. For instance, if a node has 7 cats and 3 dogs, then $p_{\text{cat}} = 0.7$ and $p_{\text{dog}} = 0.3$.
+    \item $\sum_k p_k^2$ sums the squared proportions. This is maximised when one class dominates (pure node) and minimised when all classes are equally represented (impure node).
+    \item $G = 1 - \sum p_k^2$ flips this: $G = 0$ for a perfectly pure node, $G$ near 1 for maximum impurity.
+    \item Example (binary case): all one class $\Rightarrow G = 1 - (1^2 + 0^2) = 0$. Half-half $\Rightarrow G = 1 - (0.5^2 + 0.5^2) = 0.5$.
+  \end{itemize}
+\end{orangebox}
+
+\begin{definition}[Shannon Entropy and Information Gain]
+  The \textbf{entropy} of a node is:
+  \[
+    H = -\sum_{k=1}^{K} p_k \log_2 p_k.
+  \]
+  The \textbf{information gain} of a split dividing parent $S$ into left child $S_L$ and right child $S_R$ is:
+  \[
+    \text{IG}(S, \text{split}) = H(S) - \frac{|S_L|}{|S|}\,H(S_L) - \frac{|S_R|}{|S|}\,H(S_R).
+  \]
+\end{definition}
+
+\begin{orangebox}[Reading the Information Gain formula]
+  \begin{itemize}
+    \item $H(S)$: entropy of the parent node before splitting---how mixed are the labels?
+    \item $\frac{|S_L|}{|S|}H(S_L) + \frac{|S_R|}{|S|}H(S_R)$: the \emph{weighted average entropy} after the split, where each child is weighted by its fraction of the data.
+    \item $\text{IG}$ = entropy before $-$ entropy after. A positive IG means the split made the data purer. We choose the split with the \emph{highest} IG.
+    \item $|S|$ is the number of examples in node $S$.
+  \end{itemize}
+\end{orangebox}
+
+\begin{definition}[Variance Reduction for Regression Trees]
+  For regression (continuous $y$), impurity is measured by the variance of labels in the node:
+  \[
+    \text{Var}(S) = \frac{1}{|S|}\sum_{i \in S}\left(y^{(i)} - \bar{y}_S\right)^2,
+  \]
+  where $\bar{y}_S = \frac{1}{|S|}\sum_{i \in S} y^{(i)}$ is the mean label in node $S$. We choose the split that maximises:
+  \[
+    \text{Var}(S) - \frac{|S_L|}{|S|}\text{Var}(S_L) - \frac{|S_R|}{|S|}\text{Var}(S_R).
+  \]
+\end{definition}
+
+\begin{plain}
+  Variance measures how spread out the target values are. A split is good if it groups examples with similar $y$ values together---reducing the variance of each child.
+\end{plain}
+
+\subsection{Tree Building: The CART Algorithm}
+
+The CART (Classification and Regression Trees) algorithm builds a tree greedily:
+
+\begin{keybox}[CART Algorithm]
+  \begin{enumerate}
+    \item At the current node, consider every feature $j \in \{1,\ldots,d\}$ and every threshold $\tau$.
+    \item For each $(j, \tau)$ pair, compute the impurity reduction of the resulting split.
+    \item Choose the $(j^*, \tau^*)$ with the largest impurity reduction.
+    \item Split the data: examples with $x_{j^*} < \tau^*$ go left; the rest go right.
+    \item Recurse on the left and right subsets.
+    \item Stop when a stopping criterion is met: maximum depth reached, fewer than a minimum number of samples in a node, or impurity reduction below a threshold.
+  \end{enumerate}
+\end{keybox}
+
+\begin{plain}
+  ``Greedy'' means we choose the \emph{locally} best split at each step, without looking ahead. This does not guarantee a globally optimal tree, but finding the globally optimal tree is computationally infeasible. In practice, greedy CART works very well.
+\end{plain}
+
+\subsection{Bias, Variance, and Pruning in Decision Trees}
+
+A fully grown tree (no stopping criterion) memorises the training data: every leaf contains exactly one example, so training error is zero. This is extreme overfitting---the tree has near-zero bias but very high variance.
+
+\textbf{Cost-complexity pruning} controls complexity by penalising the number of leaves:
+\[
+  \text{Cost}(T) = \underbrace{\sum_{\text{leaves}} \text{Impurity}(\text{leaf})}_{\text{fit}} + \underbrace{\alpha\,|T|}_{\text{complexity penalty}},
+\]
+where $|T|$ is the number of leaves and $\alpha \geq 0$ is a hyperparameter tuned by cross-validation.
+
+\begin{plain}
+  For $\alpha = 0$: no pruning, full tree. As $\alpha$ increases, branches that provide only small impurity reductions get removed, simplifying the tree. This trades a little bias for a large reduction in variance.
+\end{plain}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SECTION 4 – RANDOM FORESTS
+% ╚══════════════════════════════════════════════════════╝
+\section{Random Forests}
+
+\subsection{From One Tree to Many: Ensemble Learning}
+
+A single decision tree is unstable: small changes in the training data can produce a very different tree. This is the high-variance problem. The solution: train \emph{many} trees and combine their predictions. This is \textbf{ensemble learning}.
+
+\begin{greybox}[Analogy: Wisdom of the Crowd]
+  Suppose you want to estimate the number of jellybeans in a jar. One person's guess is unreliable. But if you ask 500 people and average their guesses, the result is typically very accurate---random individual errors cancel out. Random forests apply this principle to decision trees.
+\end{greybox}
+
+The foundation of random forests is \textbf{bagging} (Bootstrap AGGregatING).
+
+\begin{definition}[Bootstrap Sample]
+  Given a dataset $\dataset$ of $n$ examples, a \textbf{bootstrap sample} $\dataset^*$ is created by sampling $n$ examples from $\dataset$ \emph{with replacement}. This means some examples appear multiple times in $\dataset^*$; others not at all.
+\end{definition}
+
+\begin{definition}[Bagging]
+  Train $B$ models $\hat{f}_1, \ldots, \hat{f}_B$, each on its own independent bootstrap sample $\dataset_b^*$. The ensemble prediction is:
+  \begin{align*}
+    \text{Regression:} \quad & \hat{f}_{\text{bag}}(\bx) = \frac{1}{B}\sum_{b=1}^{B}\hat{f}_b(\bx) \explain{average over all trees} \\
+    \text{Classification:} \quad & \hat{y}_{\text{bag}}(\bx) = \text{majority vote of } \hat{f}_1(\bx),\ldots,\hat{f}_B(\bx)
+  \end{align*}
+\end{definition}
+
+\subsubsection{Why Bagging Reduces Variance: The Theorem}
+
+\begin{theorem}[Variance Reduction by Averaging]
+  \label{thm:var}
+  Let $\hat{f}_1, \ldots, \hat{f}_B$ be identically distributed predictors with individual variance $\sigma^2$ and pairwise correlation $\rho \in [0,1]$. The variance of their average is:
+  \[
+    \Var\!\left(\frac{1}{B}\sum_{b=1}^{B}\hat{f}_b(\bx)\right)
+    = \underbrace{\rho\,\sigma^2}_{\text{irreducible: trees agree}} + \underbrace{\frac{1-\rho}{B}\,\sigma^2}_{\text{vanishes as } B\to\infty}.
+  \]
+\end{theorem}
+
+\begin{orangebox}[Reading the Variance Reduction theorem]
+  \begin{itemize}
+    \item $\sigma^2$: the variance of a single tree's prediction---how much it fluctuates across different training sets.
+    \item $\rho$: the correlation between any two trees' predictions. If all trees make the same mistakes, $\rho = 1$ and averaging does nothing.
+    \item The first term, $\rho\sigma^2$, is irreducible---it does not shrink as we add more trees. It represents the component of error shared by all trees.
+    \item The second term, $\frac{(1-\rho)\sigma^2}{B}$, goes to zero as $B \to \infty$. Adding more trees always helps here.
+    \item \textbf{Key insight:} to reduce the irreducible term, we need to \emph{reduce $\rho$}---make the trees less similar to each other. This is exactly what random forests do.
+  \end{itemize}
+\end{orangebox}
+
+\subsection{Random Forests: The Algorithm}
+
+Random forests add one crucial ingredient on top of bagging: \textbf{random feature selection}. At each split in each tree, instead of considering all $d$ features, we consider only a random subset of $m < d$ features. This \emph{decorrelates} the trees.
+
+\begin{keybox}[Random Forest Algorithm (Breiman, 2001)]
+  \textbf{Input:} Dataset $\dataset$ ($n$ examples, $d$ features), number of trees $B$, feature subset size $m$.
+  
+  \textbf{For} $b = 1$ to $B$:
+  \begin{enumerate}
+    \item Draw a bootstrap sample $\dataset_b^*$ of size $n$ from $\dataset$ (with replacement).
+    \item Grow a full (unpruned) decision tree $T_b$ on $\dataset_b^*$:
+    \begin{itemize}
+      \item At each node, randomly sample $m$ features from the $d$ available.
+      \item Choose the best split using only those $m$ features.
+      \item Continue until leaves are pure or a minimum size is reached.
+    \end{itemize}
+  \end{enumerate}
+  \textbf{Output:} Ensemble $\{T_1, \ldots, T_B\}$.
+  
+  \textbf{Prediction:}
+  \begin{itemize}
+    \item Regression: $\hat{f}_{\text{RF}}(\bx) = \frac{1}{B}\sum_{b=1}^{B} T_b(\bx)$
+    \item Classification: $\hat{y}(\bx) = $ majority class among $T_1(\bx), \ldots, T_B(\bx)$
+  \end{itemize}
+  
+  \textbf{Defaults:} $m = \lfloor\sqrt{d}\rfloor$ for classification; $m = \lfloor d/3 \rfloor$ for regression.
+\end{keybox}
+
+\begin{plain}
+  \textbf{Why does random feature selection help?} Suppose one feature is very predictive. Without random selection, all trees would use it at the root---making them highly correlated ($\rho$ large). With random selection, sometimes that feature is absent, forcing trees to find other patterns. The trees become diverse, $\rho$ decreases, and by Theorem~\ref{thm:var}, the ensemble variance drops significantly.
+\end{plain}
+
+\subsection{Out-of-Bag (OOB) Error: Free Cross-Validation}
+
+Each bootstrap sample $\dataset_b^*$ leaves out some data. By the law of large numbers:
+\[
+  P(\text{example } i \text{ not in } \dataset_b^*) = \left(1 - \frac{1}{n}\right)^n \xrightarrow{n\to\infty} e^{-1} \approx 36.8\%.
+\]
+
+\begin{plain}
+  On average, each tree is trained on only $\approx 63.2\%$ of the data. The remaining $\approx 36.8\%$ are called the \textbf{out-of-bag (OOB)} examples for that tree. These are data that the tree has \emph{never seen during training}---a natural held-out test set.
+\end{plain}
+
+\begin{definition}[OOB Error]
+  For each training example $(\bx^{(i)}, y^{(i)})$, let $\mathcal{B}_i = \{b : i \notin \dataset_b^*\}$ be the set of trees that did \emph{not} use it in training (the OOB trees for example $i$). The OOB prediction is the average of those trees:
+  \[
+    \hat{y}_{\text{OOB}}^{(i)} = \frac{1}{|\mathcal{B}_i|}\sum_{b \in \mathcal{B}_i} T_b(\bx^{(i)}).
+  \]
+  The \textbf{OOB error} is the average error of OOB predictions across all training examples. It is a nearly unbiased estimate of the true generalisation error.
+\end{definition}
+
+\begin{greenbox}[Practical advantage]
+  The OOB error gives us a reliable model evaluation without needing a separate validation set. No need for $k$-fold cross-validation (which would require training the forest $k$ times). This is especially valuable when data is scarce.
+\end{greenbox}
+
+\subsection{Feature Importance}
+
+A key advantage of random forests is that they naturally provide measures of \textbf{feature importance}---which inputs are most useful for prediction.
+
+\subsubsection{Mean Decrease in Impurity (MDI)}
+
+For each feature $j$, sum the weighted impurity reductions from all splits on feature $j$, across all trees:
+\[
+  \text{MDI}(j) = \frac{1}{B}\sum_{b=1}^{B}
+    \sum_{\substack{t \in T_b \\ \text{splits on } j}}
+    \frac{n_t}{n}\,\Delta I(t),
+\]
+where $n_t$ is the number of samples that reach node $t$ and $\Delta I(t)$ is the impurity reduction at that split.
+
+\begin{orangebox}[Reading the MDI formula]
+  \begin{itemize}
+    \item We are summing over all nodes $t$ in all trees $T_b$ where the split was made on feature $j$.
+    \item $\frac{n_t}{n}$ is the fraction of all training examples that reach node $t$---a weight that gives more importance to splits that affect more examples.
+    \item $\Delta I(t)$ is how much impurity decreased at that split---a weight that gives more importance to splits that made data purer.
+    \item The outer $\frac{1}{B}$ averages over all trees.
+    \item Features with high MDI consistently produce impure-to-pure splits on many examples: they are the most informative features.
+  \end{itemize}
+\end{orangebox}
+
+\subsubsection{Permutation Importance}
+
+After training, randomly shuffle (permute) the values of feature $j$ in the \emph{test set}, breaking any relationship between that feature and the labels. Measure the drop in model performance:
+\[
+  \text{PI}(j) = \text{Performance}_{\text{original}} - \text{Performance}_{\text{permuted}_j}.
+\]
+
+\begin{plain}
+  If feature $j$ is important, scrambling it should hurt the model's predictions significantly: large $\text{PI}(j)$. If it is irrelevant, the model performs just as well without it: $\text{PI}(j) \approx 0$. Unlike MDI, permutation importance is model-agnostic and not biased towards high-cardinality features.
+\end{plain}
+
+\subsection{Theoretical Properties}
+
+\begin{theorem}[Generalisation Error Bound --- Breiman 2001]
+  For a random forest classifier, the generalisation error satisfies:
+  \[
+    \text{PE}^* \leq \frac{\bar{\rho}\,(1 - s^2)}{s^2},
+  \]
+  where:
+  \begin{itemize}
+    \item $s = \E_{\bx,y}[\text{margin}(\bx,y)]$ is the expected \textbf{margin}---on average, how much more probability the forest assigns to the correct class over the second-best class. Larger $s$ means stronger, more confident predictions.
+    \item $\bar{\rho}$ is the mean pairwise correlation between trees. Smaller $\bar{\rho}$ means more diverse trees.
+  \end{itemize}
+\end{theorem}
+
+\begin{plain}
+  The bound says: generalisation error is controlled by two quantities---how correlated the trees are (we want \emph{less}) and how strong each tree is (we want \emph{more}). Random feature selection directly reduces $\bar{\rho}$, tightening the bound without hurting $s$ much. This is the formal justification for the random feature trick.
+\end{plain}
+
+\begin{theorem}[Consistency]
+  Under mild conditions, as both the dataset size $n \to \infty$ and the number of trees $B \to \infty$:
+  \[
+    \hat{f}_{\text{RF}}(\bx) \xrightarrow{P} f^*(\bx) \quad \text{for all } \bx,
+  \]
+  where $\xrightarrow{P}$ denotes convergence in probability.
+\end{theorem}
+
+\begin{plain}
+  This theorem guarantees that with enough data and enough trees, a random forest will converge to the true function. It is a theoretical assurance of correctness in the large-data limit.
+\end{plain}
+
+\subsection{Strengths and Limitations of Random Forests}
+
+\begin{table}[H]
+  \centering
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{p{7cm} p{7cm}}
+    \toprule
+    \textbf{Strengths} & \textbf{Limitations} \\
+    \midrule
+    Excellent out-of-the-box performance with few hyperparameters &
+    Weaker than deep learning on images, text, audio \\
+    Robust to outliers and irrelevant features &
+    Large memory footprint for many/deep trees \\
+    Built-in OOB estimate---no separate validation set needed &
+    Slow inference when $B$ is large \\
+    Feature importance naturally available &
+    Cannot extrapolate: poor on inputs outside the training range \\
+    Works well on small-to-medium datasets ($10^2$--$10^6$ examples) &
+    Less effective on very high-dimensional sparse data (e.g.\ text) \\
+    Parallelisable: each tree is independent &
+    MDI importance is biased towards features with many distinct values \\
+    Handles missing data via surrogate splits &
+    Still a black box at the forest level \\
+    \bottomrule
+  \end{tabular}
+  \caption{Summary of random forest strengths and limitations}
+\end{table}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SECTION 5 – COMPARISON
+% ╚══════════════════════════════════════════════════════╝
+\section{Comparing Neural Networks and Random Forests}
+
+\subsection{Side-by-Side Summary}
+
+\begin{table}[H]
+  \centering
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lp{5.5cm}p{5.5cm}}
+    \toprule
+    \textbf{Aspect} & \textbf{Neural Network} & \textbf{Random Forest} \\
+    \midrule
+    Model type & Parametric: learns a fixed set of weights $\btheta$ &
+                 Non-parametric: stores the training data implicitly in the trees \\
+    How it trains & Gradient descent + backpropagation &
+                    Greedy CART repeated on bootstrap samples \\
+    What it learns & Smooth, compositional functions via stacked transformations &
+                     Axis-aligned step functions (rectangles in feature space) \\
+    Data needs & Large (typically $10^4$--$10^9$+ examples) &
+                 Small to medium ($10^2$--$10^6$ examples) \\
+    Feature engineering & Minimal: learns its own features from raw inputs &
+                          Helpful but not required \\
+    Interpretability & Low: weights hard to interpret &
+                       Medium: feature importance, individual trees readable \\
+    Hyperparameters & Many, sensitive (architecture, $\eta$, $\lambda$, dropout) &
+                      Few, robust ($B$, $m$, max depth) \\
+    Training time & High (GPU often required) & Moderate (CPU usually sufficient) \\
+    Best data types & Images, text, audio, sequences &
+                      Tabular (numeric + categorical) \\
+    Overfitting controls & Dropout, weight decay, batch norm, early stopping &
+                           Tree depth, $B$, $m$, min samples per leaf \\
+    \bottomrule
+  \end{tabular}
+  \caption{Neural Networks vs.\ Random Forests: a head-to-head comparison}
+\end{table}
+
+\subsection{The No Free Lunch Theorem}
+
+\begin{theorem}[No Free Lunch --- Wolpert 1996]
+  Averaged uniformly over all possible data-generating distributions, every learning algorithm has the same expected generalisation error. No algorithm is universally superior to any other.
+\end{theorem}
+
+\begin{plain}
+  This does not mean all algorithms are equally good in practice---it means there is no single best algorithm for all problems. Every algorithm makes assumptions (\emph{inductive biases}) that help on some problems and hurt on others. Neural networks assume smooth functions; random forests assume locally constant functions.
+\end{plain}
+
+\begin{greenbox}[When to choose which model]
+  \begin{itemize}
+    \item \textbf{Tabular data} (rows and columns, mixed types): Random Forests (or gradient boosting) typically outperform neural networks. Less data needed; more interpretable.
+    \item \textbf{Images, audio, natural language}: Deep neural networks are far superior. They leverage the rich spatial/temporal structure in these data types.
+    \item \textbf{Small datasets} ($< 1{,}000$ examples): Prefer Random Forests. Neural networks tend to overfit without large data.
+    \item \textbf{Real-time inference}: Neural networks are faster at test time (matrix multiplications on GPU). Random forests must traverse $B$ trees.
+    \item \textbf{Explainability required}: Random forests are more transparent. Neural networks are harder to explain (though SHAP values help---see Section \ref{sec:shap}).
+    \item \textbf{Unknown data}: when in doubt, try both and use cross-validation to compare.
+  \end{itemize}
+\end{greenbox}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SECTION 6 – EVALUATION
+% ╚══════════════════════════════════════════════════════╝
+\section{Model Evaluation and Validation}
+
+\subsection{Why Evaluation Matters}
+
+A model that performs well on training data may perform poorly on new data (overfitting). Proper evaluation ensures we measure \emph{generalisation performance}---how the model will behave in the real world.
+
+\subsection{Train / Validation / Test Split}
+
+Always divide the dataset into three \emph{non-overlapping} subsets:
+\begin{itemize}
+  \item \textbf{Training set} ($\approx 60$--$80\%$): used to optimise model parameters (weights in a neural network; tree structure in a random forest).
+  \item \textbf{Validation set} ($\approx 10$--$20\%$): used to tune \emph{hyperparameters} (learning rate, number of trees, etc.) and to perform early stopping.
+  \item \textbf{Test set} ($\approx 10$--$20\%$): used \emph{exactly once}, at the very end, to report the final performance.
+\end{itemize}
+
+\begin{keybox}[The Golden Rule]
+  \textbf{The test set must never influence any modelling decision.} Using the test set repeatedly to select models or tune hyperparameters leads to \emph{data leakage}: the test performance will be optimistically biased. Report it only once, as the final honest estimate of real-world performance.
+\end{keybox}
+
+\subsection{$k$-Fold Cross-Validation}
+
+When data is scarce, a single train/validation split may be noisy. \textbf{$k$-fold cross-validation} provides a more reliable estimate:
+
+\begin{enumerate}
+  \item Split $\dataset$ into $k$ equally-sized \emph{folds} $F_1, \ldots, F_k$.
+  \item For each $j = 1, \ldots, k$: train on all folds except $F_j$, evaluate on $F_j$, record error $e_j$.
+  \item Report CV error: $\text{CV}(k) = \frac{1}{k}\sum_{j=1}^{k}e_j$ and its standard deviation.
+\end{enumerate}
+
+\begin{plain}
+  Each example serves as validation data exactly once, and as training data $k-1$ times. Common choices are $k = 5$ or $k = 10$. Larger $k$ gives less bias but more computational cost and higher variance in the estimate.
+\end{plain}
+
+\subsection{Classification Metrics}
+
+\subsubsection{Confusion Matrix and Basic Metrics}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{llcc}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{Predicted label}} \\
+    & & Positive ($\hat{y}=1$) & Negative ($\hat{y}=0$) \\
+    \midrule
+    \multirow{2}{*}{\textbf{True label}} &
+    Positive ($y=1$) & \textbf{TP} (True Positive)  & \textbf{FN} (False Negative) \\
+    & Negative ($y=0$) & \textbf{FP} (False Positive) & \textbf{TN} (True Negative) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Binary confusion matrix. Each cell counts how many examples fall into each outcome.}
+\end{table}
+
+\begin{align}
+  \text{Accuracy}  &= \frac{TP + TN}{TP + FP + TN + FN}
+    \explain{fraction of all predictions that are correct} \\[6pt]
+  \text{Precision} &= \frac{TP}{TP + FP}
+    \explain{of all predicted positives, how many are truly positive?} \\[6pt]
+  \text{Recall}    &= \frac{TP}{TP + FN}
+    \explain{of all true positives, how many did we find?} \\[6pt]
+  F_1              &= 2\cdot\frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+    \explain{harmonic mean of Precision and Recall}
+\end{align}
+
+\begin{plain}
+  \textbf{Precision vs.\ Recall tradeoff:} Precision asks ``are my positive predictions reliable?''; Recall asks ``did I find all the positives?'' A spam filter with high precision but low recall misses lots of spam. One with high recall but low precision annoys users by flagging legitimate emails. The $F_1$ score balances both. Accuracy is misleading on imbalanced datasets (e.g.\ if only 1\% of emails are spam, a classifier that always says ``not spam'' achieves 99\% accuracy but zero recall).
+\end{plain}
+
+\subsubsection{ROC Curve and AUC}
+
+Many classifiers output a continuous score (e.g.\ the probability of being spam). By varying the \emph{threshold} above which we call something positive, we trace out a curve of (False Positive Rate, True Positive Rate) pairs---the \textbf{ROC curve}.
+
+The \textbf{Area Under the Curve (AUC)} summarises the entire curve: AUC $= 1$ is a perfect classifier; AUC $= 0.5$ is equivalent to random guessing. AUC is robust to class imbalance.
+
+\subsection{Regression Metrics}
+
+\begin{align}
+  \text{MAE}  &= \frac{1}{n}\sum_{i=1}^n \left|y^{(i)} - \hat{y}^{(i)}\right|
+    \explain{average absolute error; same units as $y$; robust to outliers} \\[6pt]
+  \text{RMSE} &= \sqrt{\frac{1}{n}\sum_{i=1}^n \left(y^{(i)} - \hat{y}^{(i)}\right)^2}
+    \explain{root mean squared error; penalises large errors more heavily} \\[6pt]
+  R^2         &= 1 - \frac{\sum_i (y^{(i)} - \hat{y}^{(i)})^2}{\sum_i (y^{(i)} - \bar{y})^2}
+    \explain{fraction of variance explained; 1 = perfect, 0 = no better than mean}
+\end{align}
+
+\begin{plain}
+  The denominator of $R^2$ is the total variance of $y$---how much a trivial baseline (always predicting the mean $\bar{y}$) would be wrong on average. The numerator is your model's residual variance. $R^2 = 1 - \frac{\text{your error}}{\text{baseline error}}$. A value near 1 means your model explains almost all the variability in the data.
+\end{plain}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SECTION 7 – MODERN EXTENSIONS
+% ╚══════════════════════════════════════════════════════╝
+\section{Modern Extensions and Advanced Topics}
+
+\subsection{Deep Learning Architectures}
+
+The feedforward network is the foundation, but modern deep learning employs specialised architectures for specific data types.
+
+\subsubsection{Convolutional Neural Networks (CNNs) --- for Images}
+
+Applying a fully connected network to a $256 \times 256$ image requires $256^2 \times n_1$ parameters in the first layer alone---millions of weights, most of which would learn redundant patterns. CNNs exploit two properties of images: \textbf{spatial locality} (nearby pixels are related) and \textbf{translation invariance} (a cat in the top-left is the same as a cat in the bottom-right).
+
+A \textbf{convolution} applies a small learned filter $\bW$ (e.g.\ $3 \times 3$ pixels) by sliding it across the image:
+\[
+  (\bW * \bx)_{i,j} = \sum_{u,v} W_{u,v}\,x_{i+u,\,j+v}.
+\]
+\begin{plain}
+  At each position $(i,j)$, the filter computes a dot product with the local image patch. The same filter is reused everywhere (weight sharing), drastically reducing parameters. Early layers learn edges and textures; deeper layers learn shapes and objects.
+\end{plain}
+
+\subsubsection{Recurrent Neural Networks (RNNs) --- for Sequences}
+
+For sequential data (text, time series, speech), where the order of inputs matters, an RNN maintains a \textbf{hidden state} $\bm{h}_t$ that carries memory of past inputs:
+\[
+  \bm{h}_t = g\!\left(\bW_h\,\bm{h}_{t-1} + \bW_x\,\bx_t + \bm{b}\right).
+\]
+\begin{plain}
+  At each time step $t$, the hidden state $\bm{h}_t$ is updated based on both the current input $\bx_t$ and the previous state $\bm{h}_{t-1}$. This allows the network to remember context from earlier in the sequence.
+  
+  \textbf{Limitation:} Simple RNNs suffer from the \emph{vanishing gradient problem}: gradients shrink exponentially as they are backpropagated through many time steps, making it hard to learn long-range dependencies.
+\end{plain}
+
+\textbf{LSTMs} (Long Short-Term Memory networks) solve this with gating mechanisms---learnable switches that control what information to \emph{store}, \emph{forget}, and \emph{output} at each step.
+
+\subsubsection{Transformers and Self-Attention --- the Modern Standard}
+
+The Transformer (Vaswani et al., 2017) replaced RNNs as the dominant architecture for sequential data. Its key operation is \textbf{self-attention}:
+\[
+  \text{Attention}(Q, K, V) = \softmax\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.
+\]
+
+\begin{orangebox}[Reading the Attention formula]
+  \begin{itemize}
+    \item $Q$ (\emph{Queries}), $K$ (\emph{Keys}), $V$ (\emph{Values}) are three matrices derived from the input by linear projections. Think of them as different ``views'' of the same data.
+    \item $QK^\top$: the dot product between queries and keys. Entry $(i,j)$ measures how much token $i$ should ``attend to'' token $j$---how relevant $j$'s information is when processing $i$.
+    \item $\frac{1}{\sqrt{d_k}}$: scales the dot products to prevent them becoming too large (which would cause softmax to saturate and gradients to vanish).
+    \item $\softmax(\cdots)$: converts the scaled scores into a probability distribution (attention weights) summing to 1.
+    \item Multiplying by $V$: the output is a weighted sum of value vectors, where attention weights determine the mixture.
+    \item In plain words: each output token is a weighted average of all input tokens' information, where the weights reflect relevance.
+  \end{itemize}
+\end{orangebox}
+
+Transformers are the backbone of GPT, BERT, and all modern large language models.
+
+\subsection{Gradient Boosting}
+
+While random forests train trees independently in parallel, \textbf{gradient boosting} trains trees \emph{sequentially}---each new tree corrects the errors of the ensemble so far:
+\[
+  F_m(\bx) = \underbrace{F_{m-1}(\bx)}_{\text{ensemble so far}} + \underbrace{\eta\,T_m(\bx)}_{\text{new tree}},
+\]
+where $T_m$ is fitted to the \emph{negative gradient} of the loss with respect to $F_{m-1}$ (also called the residuals). $\eta$ is a shrinkage parameter (learning rate for trees).
+
+\begin{plain}
+  Gradient boosting is powerful because each tree focuses on the examples where the current ensemble is most wrong. XGBoost and LightGBM add L1/L2 regularisation and second-order Taylor approximations for the split criterion, making them extremely efficient. They dominate tabular ML competitions.
+\end{plain}
+
+\subsection{Explainability: SHAP Values}
+\label{sec:shap}
+
+For any model $f$, the \textbf{SHAP} (SHapley Additive exPlanations) value for feature $j$ at input $\bx$ is:
+\[
+  \phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!\,(|F|-|S|-1)!}{|F|!}
+           \Bigl[f_{S \cup \{j\}}(\bx) - f_S(\bx)\Bigr].
+\]
+
+\begin{orangebox}[Reading the SHAP formula]
+  \begin{itemize}
+    \item $F$ is the set of all features; $S$ is a \emph{subset} of features not including $j$.
+    \item $f_S(\bx)$: the model's prediction when using only the features in subset $S$ (the others are marginalised out).
+    \item $f_{S \cup \{j\}}(\bx) - f_S(\bx)$: the \emph{marginal contribution} of feature $j$ on top of subset $S$---how much adding $j$ changes the prediction.
+    \item $\frac{|S|!(|F|-|S|-1)!}{|F|!}$: a weighting factor from cooperative game theory (Shapley values). It ensures that all possible orderings in which features could be added are treated equally---the result does not depend on the order.
+    \item The sum is over all possible subsets $S$, so the SHAP value is a \emph{weighted average} of $j$'s marginal contributions across all contexts.
+    \item $\phi_j > 0$: feature $j$ pushed the prediction \emph{above} the baseline for this example. $\phi_j < 0$: it pushed it below.
+  \end{itemize}
+\end{orangebox}
+
+\begin{plain}
+  SHAP values answer: ``how much did feature $j$ contribute to this \emph{specific} prediction, compared to the average prediction?'' They are locally faithful (explain individual predictions), globally consistent (can be aggregated for feature importance), and grounded in game theory axioms.
+\end{plain}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   SUMMARY
+% ╚══════════════════════════════════════════════════════╝
+\section{Summary and Key Takeaways}
+
+\begin{greenbox}[Neural Networks --- Core Ideas]
+  \begin{enumerate}
+    \item \textbf{Architecture:} stacked layers of weighted sums (linear) and nonlinear activations. Data flows forward; gradients flow backward.
+    \item \textbf{Universal approximation (Theorem \ref{thm:uat}):} a sufficiently wide single-layer network can approximate any continuous function---justifying the approach.
+    \item \textbf{Training:} minimise a loss function via \emph{gradient descent}, computing gradients efficiently with \emph{backpropagation} (chain rule + dynamic programming).
+    \item \textbf{Modern tricks:} Adam optimiser, ReLU activations, dropout, batch normalisation, weight decay.
+    \item \textbf{Best for:} images, text, audio, sequential data---any domain with rich structure.
+    \item \textbf{Watch out for:} data hunger, hyperparameter sensitivity, interpretability challenges.
+  \end{enumerate}
+\end{greenbox}
+
+\begin{keybox}[Random Forests --- Core Ideas]
+  \begin{enumerate}
+    \item \textbf{Ensemble:} $B$ decision trees, each trained on a bootstrap sample---averaging reduces variance (Theorem \ref{thm:var}).
+    \item \textbf{Random feature selection:} at each split, only $m \approx \sqrt{d}$ features are considered---this \emph{decorrelates} trees and further reduces ensemble variance.
+    \item \textbf{Theoretical guarantee:} generalisation error is bounded by $\frac{\bar{\rho}(1-s^2)}{s^2}$---controlled by tree correlation and strength.
+    \item \textbf{OOB error:} free, nearly unbiased generalisation estimate from samples not used to train each tree.
+    \item \textbf{Feature importance:} MDI (fast, from training) and permutation importance (more reliable).
+    \item \textbf{Best for:} tabular data, small-to-medium datasets, when interpretability or robustness matters.
+  \end{enumerate}
+\end{keybox}
+
+\begin{greybox}[The Big Picture: Three Unifying Principles]
+  Both models, despite their very different mechanisms, are grounded in the same three ideas from Section \ref{sec:risk}:
+  \begin{enumerate}
+    \item \textbf{Empirical Risk Minimisation (ERM):} use the training data to find parameters that reduce average loss. Both models minimise some form of empirical risk.
+    \item \textbf{Bias--Variance Tradeoff:} every design choice (depth, width, number of trees, regularisation) trades bias against variance. The goal is always to minimise total error = Bias$^2$ + Variance + Noise.
+    \item \textbf{No Free Lunch:} no single model wins everywhere. Understanding a model's inductive bias---what assumptions it bakes in---tells you exactly when it will succeed and when it will struggle.
+  \end{enumerate}
+  The best ML practitioners are not those who know the most algorithms, but those who understand \emph{why} each algorithm works, and can therefore diagnose problems and adapt solutions to new situations.
+\end{greybox}
+
+\begin{purplebox}[Final Concept Check]
+  \begin{enumerate}
+    \item A random forest with $B = 500$ trees has lower variance than one with $B = 10$. True or false? Why?
+    \item Why does adding more layers to a neural network generally reduce bias but risk increasing variance?
+    \item You have a dataset of 500 patient records and want to predict disease risk. Which model would you start with, and why?
+    \item What does the Universal Approximation Theorem \emph{not} tell you about training neural networks?
+  \end{enumerate}
+  \smallskip
+  \textit{Answers: (1) True, by Theorem 4.1: the $\frac{(1-\rho)}{B}\sigma^2$ term shrinks. (2) More layers can express more complex functions (lower bias) but have more parameters prone to fitting noise (higher variance). (3) Random Forest: robust with small data, interpretable, no hyperparameter tuning needed. (4) It does not say how many neurons are needed, how to find the weights, or that training will converge.}
+\end{purplebox}
+
+\newpage
+
+% ╔══════════════════════════════════════════════════════╗
+%   REFERENCES
+% ╚══════════════════════════════════════════════════════╝
+\section*{References and Further Reading}
+\addcontentsline{toc}{section}{References and Further Reading}
+
+\begin{thebibliography}{99}
+
+\bibitem{bishop2006}
+Bishop, C.~M. (2006). \textit{Pattern Recognition and Machine Learning}. Springer.
+\textit{A rigorous and comprehensive graduate-level textbook. The definitive reference for probabilistic ML.}
+
+\bibitem{breiman2001}
+Breiman, L. (2001). Random Forests. \textit{Machine Learning}, 45(1), 5--32.
+\textit{The original paper introducing random forests. Very readable.}
+
+\bibitem{cybenko1989}
+Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. \textit{Mathematics of Control, Signals and Systems}, 2(4), 303--314.
+\textit{Proved the Universal Approximation Theorem for sigmoid activation functions.}
+
+\bibitem{goodfellow2016}
+Goodfellow, I., Bengio, Y., \& Courville, A. (2016). \textit{Deep Learning}. MIT Press.
+\textit{The standard deep learning textbook. Free at \url{https://www.deeplearningbook.org}.}
+
+\bibitem{hastie2009}
+Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \textit{The Elements of Statistical Learning} (2nd ed.). Springer.
+\textit{Thorough treatment of statistical ML methods. Free at \url{https://web.stanford.edu/~hastie/ElemStatLearn}.}
+
+\bibitem{hornik1991}
+Hornik, K. (1991). Approximation capabilities of multilayer feedforward networks. \textit{Neural Networks}, 4(2), 251--257.
+\textit{Extended the Universal Approximation Theorem to general activation functions.}
+
+\bibitem{kingma2015}
+Kingma, D.~P., \& Ba, J. (2015). Adam: A method for stochastic optimization. \textit{ICLR 2015}.
+\textit{The paper introducing the Adam optimiser. One of the most cited papers in ML.}
+
+\bibitem{lecun2015}
+LeCun, Y., Bengio, Y., \& Hinton, G. (2015). Deep learning. \textit{Nature}, 521, 436--444.
+\textit{Accessible review of deep learning by three pioneers. A good starting point.}
+
+\bibitem{lundberg2017}
+Lundberg, S.~M., \& Lee, S.-I. (2017). A unified approach to interpreting model predictions. \textit{NeurIPS 2017}.
+\textit{Introduced SHAP values, now the standard for model explainability.}
+
+\bibitem{mitchell1997}
+Mitchell, T.~M. (1997). \textit{Machine Learning}. McGraw-Hill.
+\textit{A classic introductory textbook. Clear and accessible.}
+
+\bibitem{murphy2022}
+Murphy, K.~P. (2022). \textit{Probabilistic Machine Learning: An Introduction}. MIT Press.
+\textit{Modern, comprehensive, and freely available at \url{https://probml.github.io/pml-book}.}
+
+\bibitem{srivastava2014}
+Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., \& Salakhutdinov, R. (2014).
+Dropout: A simple way to prevent neural networks from overfitting. \textit{JMLR}, 15, 1929--1958.
+\textit{The original dropout paper. Very readable.}
+
+\bibitem{vaswani2017}
+Vaswani, A., et al.\ (2017). Attention is all you need. \textit{NeurIPS 2017}.
+\textit{Introduced the Transformer architecture that now dominates NLP and beyond.}
+
+\bibitem{wolpert1996}
+Wolpert, D.~H. (1996). The lack of a priori distinctions between learning algorithms. \textit{Neural Computation}, 8(7), 1341--1390.
+\textit{The No Free Lunch Theorem for machine learning.}
+
+\end{thebibliography}
+
+\end{document}
